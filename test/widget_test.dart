@@ -12,19 +12,32 @@ void main() {
     expect(find.text('Agotado'), findsOneWidget);
   });
 
-  testWidgets('la galería muestra los átomos y las moléculas', (tester) async {
+  testWidgets('login valida, entra a Productos y el filtro funciona', (
+    tester,
+  ) async {
     await tester.pumpWidget(const App());
-    expect(find.text('Galería de diseño'), findsOneWidget);
-    expect(find.text('Átomos · Botón'), findsOneWidget);
+    await tester.pumpAndSettle();
 
-    // El filtro cambia de opción al tocar un chip.
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    // Sin datos: el formulario no deja pasar.
+    await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
-    final chipFinder = find.widgetWithText(FilterChip, 'Stock bajo');
-    await tester.ensureVisible(chipFinder);
-    await tester.tap(chipFinder);
+    expect(find.text('Ingresa un correo válido'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'maria@aitec.edu.ec',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), '123456');
+    await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
-    final chip = tester.widget<FilterChip>(chipFinder);
-    expect(chip.selected, isTrue);
+
+    expect(find.text('Taladro percutor 650W'), findsOneWidget);
+    expect(find.text('Cable eléctrico 12 AWG (rollo)'), findsOneWidget);
+
+    // Filtro "Agotados": queda el casco y desaparece el taladro.
+    await tester.tap(find.widgetWithText(FilterChip, 'Agotados'));
+    await tester.pumpAndSettle();
+    expect(find.text('Casco de seguridad'), findsOneWidget);
+    expect(find.text('Taladro percutor 650W'), findsNothing);
   });
 }

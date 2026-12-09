@@ -34,9 +34,9 @@ La app define tema **claro y oscuro** y sigue la preferencia del sistema
 
 ## Galería de componentes (Tarea 2)
 
-La pantalla de inicio es una galería con los átomos y las moléculas del sistema
-de diseño. Todos los colores salen del tema: no hay ningún `Colors.algo`
-escrito a mano.
+La galería (`/galeria`) muestra los átomos y las moléculas del sistema de
+diseño. Todos los colores salen del tema: no hay ningún `Colors.algo`
+escrito a mano. Desde la Tarea 3 también incluye los organismos nuevos.
 
 Componentes incluidos:
 
@@ -44,6 +44,8 @@ Componentes incluidos:
   `AppButton` (filled, tonal, outlined y text, con icono opcional y estado
   deshabilitado) y `AppTextField`.
 - **Moléculas:** `SearchField`, `FilterChipsRow<T>` y `showAppSnackBar`.
+- **Organismos (Tarea 3):** `ProductoCard`, `MovimientoCard`, `EstadoView`,
+  `showConfirmDialog` y `SkeletonCard`.
 
 Galería en modo claro:
 
@@ -140,6 +142,70 @@ Tarjeta de producto armada solo con `Row`, `Column`, `Text`, `Icon` y `TextStyle
    valores. Es bueno porque obliga a decidir los colores del tono nuevo y evita
    que un caso quede sin manejar en silencio (principio abierto/cerrado).
 
+## Pantallas y rutas (Tarea 3)
+
+La app ya es un prototipo navegable con `go_router` y datos falsos. Las
+pestañas (Productos, Categorías, Movimientos y Perfil) viven dentro del
+`AppShell`; el detalle y el formulario se abren a pantalla completa.
+
+| Ruta | Pantalla | Descripción |
+|---|---|---|
+| `/login` | `LoginPage` | Correo y contraseña con validación. Al entrar va a `/productos`. |
+| `/galeria` | `GaleriaPage` | Catálogo de átomos, moléculas y organismos. |
+| `/productos` | `ProductosPage` | Lista con búsqueda, filtro por estado de stock y botón "Agregar". |
+| `/productos/nuevo` | `ProductoFormPage` | Formulario para crear un producto. |
+| `/productos/:id` | `ProductoDetallePage` | Datos del producto y sus movimientos. |
+| `/productos/:id/editar` | `ProductoFormPage` | El mismo formulario, con los datos cargados. |
+| `/categorias` | `CategoriasPage` | Categorías con la cantidad de productos de cada una. |
+| `/movimientos` | `MovimientosPage` | Entradas y salidas separadas con un `SegmentedButton`. |
+| `/perfil` | `PerfilPage` | Datos del usuario, acceso a la galería y cierre de sesión. |
+
+## Capturas del prototipo
+
+Login:
+
+![Login](docs/login.png)
+
+Lista de productos:
+
+![Lista de productos](docs/productos.png)
+
+Detalle de producto:
+
+![Detalle de producto](docs/detalle-producto.png)
+
+Movimientos:
+
+![Movimientos](docs/movimientos.png)
+
+## Preguntas de la clase 3
+
+1. **¿Cuál es la diferencia entre un organismo y una página? Da un ejemplo de tu app.**
+   El organismo es una sección de interfaz que recibe sus datos por parámetros y
+   no navega ni busca nada; por ejemplo `ProductoCard`. La página une plantilla,
+   organismos y datos, y sí conoce su ruta; por ejemplo `ProductosPage`.
+
+2. **¿Cuál es la diferencia entre context.go y context.push? ¿Cuándo usarías cada uno?**
+   `go` reemplaza la pantalla actual (login → productos, sin flecha atrás). `push`
+   apila una pantalla encima y permite volver; lo uso para abrir el detalle o el
+   formulario desde la lista.
+
+3. **¿Por qué la ruta /productos/nuevo debe ir antes que /productos/:id?**
+   Porque `:id` capturaría "nuevo" como si fuera un identificador y mostraría el
+   "Producto no encontrado" en lugar del formulario. Primero va la ruta fija.
+
+4. **¿Para qué sirve dispose() en un TextEditingController?**
+   Libera el controlador y sus recursos cuando la pantalla se destruye. Si no se
+   llama, queda memoria ocupada y el controlador sigue escuchando cambios.
+
+5. **¿Qué hace un validator y qué devuelve?**
+   Revisa el valor de un campo y devuelve un mensaje de error si no es válido, o
+   `null` si está bien. `Form.validate()` ejecuta el de todos los campos.
+
+6. **¿Qué problema tiene que el filtro de productos viva dentro de la pantalla con setState?**
+   Que solo existe en `ProductosPage`: el detalle y el formulario no pueden leerlo
+   y se pierde al navegar. En la clase 4 ese estado compartido pasa a un Provider.
+
 ## Estructura del proyecto
 
 Sigue los niveles de Atomic Design vistos en clase:
@@ -147,28 +213,53 @@ Sigue los niveles de Atomic Design vistos en clase:
 ```text
 lib/
   main.dart                          # solo llama a runApp
-  app.dart                           # MaterialApp con tema claro y oscuro
+  app.dart                           # MaterialApp.router con tema claro y oscuro
+  core/router/app_router.dart        # rutas y AppShell
   core/theme/spacing.dart            # Spacing y Radii
   core/theme/app_theme.dart          # AppTheme claro y oscuro
+  core/utils/formatters.dart         # formatFecha y formatMoneda
   data/models/enums.dart             # EstadoStock y TipoMovimiento (api + label)
+  data/models/categoria.dart         # id, nombre, descripción
+  data/models/producto.dart          # datos + getter estadoStock
+  data/models/movimiento.dart        # producto, tipo, cantidad, fecha
+  data/mock/mock_data.dart           # 4 categorías, 8 productos, 5 movimientos
   ui/atoms/status_badge.dart         # StatusBadge.stock / .movimiento
   ui/atoms/app_button.dart           # 4 estilos + icono + deshabilitado
   ui/atoms/app_text_field.dart       # campo de texto del tema
   ui/molecules/search_field.dart     # barra de búsqueda (SearchBar)
   ui/molecules/filter_chips_row.dart # FilterChipsRow<T>
   ui/molecules/app_snack_bar.dart    # showAppSnackBar
-  ui/pages/galeria_page.dart         # galería de componentes (pantalla de inicio)
+  ui/organisms/producto_card.dart    # tarjeta de producto
+  ui/organisms/movimiento_card.dart  # tarjeta de movimiento
+  ui/organisms/estado_view.dart      # EstadoView.vacio / .error
+  ui/organisms/confirm_dialog.dart   # showConfirmDialog
+  ui/organisms/skeleton_card.dart    # marcador de posición
+  ui/templates/lista_template.dart   # AppBar + top + body + FAB
+  ui/templates/app_shell.dart        # NavigationBar de 4 destinos
+  ui/pages/login_page.dart
+  ui/pages/productos_page.dart
+  ui/pages/producto_detalle_page.dart
+  ui/pages/producto_form_page.dart
+  ui/pages/categorias_page.dart
+  ui/pages/movimientos_page.dart
+  ui/pages/perfil_page.dart
+  ui/pages/galeria_page.dart         # galería de componentes
 docs/
   captura-producto.png               # captura de la Parte C de la Tarea 1
   galeria-clara.png                  # galería en modo claro
   galeria-oscura.png                 # galería en modo oscuro
+  login.png                          # captura del login
+  productos.png                      # captura de la lista de productos
+  detalle-producto.png               # captura del detalle
+  movimientos.png                    # captura de movimientos
 ```
 
 ## Entrega
 
 - **Tarea 1:** rama `tarea-01-tema` (tema Material 3 y pantalla de inicio).
-- **Tarea 2:** rama `tarea-02-atomos` (átomos, moléculas y galería). Se abre el
-  Pull Request desde GitHub para la revisión del profesor, sin hacer merge
-  hasta que lo apruebe.
+- **Tarea 2:** rama `tarea-02-atomos` (átomos, moléculas y galería).
+- **Tarea 3:** rama `tarea-03-prototipo` (organismos, plantillas, páginas,
+  `go_router` y datos falsos). Se abre el Pull Request desde GitHub para la
+  revisión del profesor, sin hacer merge hasta que lo apruebe.
 
 Ninguna tarea se trabaja directamente sobre `main`.
