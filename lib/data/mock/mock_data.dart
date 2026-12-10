@@ -1,5 +1,6 @@
-// Datos falsos para el prototipo (clases 1 a 3). En la clase 4 los
-// reemplaza un repositorio con Provider y en la 5 la API real vía Dio.
+// Datos falsos para el prototipo. En la clase 4 los entregan los
+// repositorios falsos a través de los providers; en la clase 5 los
+// reemplaza la API real vía Dio.
 import '../models/categoria.dart';
 import '../models/enums.dart';
 import '../models/movimiento.dart';
@@ -161,23 +162,3 @@ final movimientosMock = [
     observaciones: 'Entrega a técnico',
   ),
 ];
-
-Categoria? categoriaPorId(int? id) {
-  for (final c in categoriasMock) {
-    if (c.id == id) return c;
-  }
-  return null;
-}
-
-Producto? productoPorId(int? id) {
-  for (final p in productosMock) {
-    if (p.id == id) return p;
-  }
-  return null;
-}
-
-List<Movimiento> movimientosDe(int productoId) =>
-    movimientosMock.where((m) => m.producto.id == productoId).toList();
-
-int productosDeCategoria(int categoriaId) =>
-    productosMock.where((p) => p.categoria.id == categoriaId).length;
