@@ -16,6 +16,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _obscure = true;
 
   @override
   void dispose() {
@@ -47,29 +48,36 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Spacing.lg,
                   children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 72,
-                      color: cs.primary,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(Spacing.xl),
+                        ),
+                        child: Icon(
+                          Icons.inventory_2,
+                          size: 36,
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
                     ),
-                    Text(
-                      'Inventarios',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium,
-                    ),
+                    Text('Inventarios', style: theme.textTheme.headlineMedium),
                     Text(
                       'Inicia sesión para continuar',
-                      textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: Spacing.sm),
                     AppTextField(
-                      label: 'Correo electrónico',
+                      label: 'Correo',
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                      suffixIcon: const Icon(Icons.mail_outline),
                       validator: (v) => (v == null || !v.contains('@'))
                           ? 'Ingresa un correo válido'
                           : null,
@@ -77,13 +85,29 @@ class _LoginPageState extends State<LoginPage> {
                     AppTextField(
                       label: 'Contraseña',
                       controller: _password,
-                      obscure: true,
+                      obscure: _obscure,
+                      suffixIcon: IconButton(
+                        tooltip: _obscure
+                            ? 'Mostrar contraseña'
+                            : 'Ocultar contraseña',
+                        icon: Icon(
+                          _obscure
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
                       validator: (v) => (v == null || v.length < 6)
                           ? 'Mínimo 6 caracteres'
                           : null,
                     ),
                     const SizedBox(height: Spacing.sm),
                     AppButton(label: 'Iniciar sesión', onPressed: _entrar),
+                    AppButton(
+                      label: 'Crear cuenta',
+                      style: AppButtonStyle.text,
+                      onPressed: () => context.push('/registro'),
+                    ),
                   ],
                 ),
               ),

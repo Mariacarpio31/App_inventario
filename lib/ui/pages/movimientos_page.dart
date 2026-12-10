@@ -28,16 +28,12 @@ class _MovimientosPageState extends State<MovimientosPage> {
           segments: const [
             ButtonSegment(
               value: TipoMovimiento.entrada,
-              icon: Icon(Icons.add_circle_outline),
               label: Text('Entradas'),
             ),
-            ButtonSegment(
-              value: TipoMovimiento.salida,
-              icon: Icon(Icons.remove_circle_outline),
-              label: Text('Salidas'),
-            ),
+            ButtonSegment(value: TipoMovimiento.salida, label: Text('Salidas')),
           ],
           selected: {_tipo},
+          showSelectedIcon: false,
           onSelectionChanged: (s) => setState(() => _tipo = s.first),
         ),
       ),
@@ -47,9 +43,14 @@ class _MovimientosPageState extends State<MovimientosPage> {
               message: 'No hay movimientos de este tipo.',
             )
           : ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.lg,
+                0,
+                Spacing.lg,
+                Spacing.lg,
+              ),
               itemCount: lista.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
               itemBuilder: (context, i) => MovimientoCard(movimiento: lista[i]),
             ),
     );

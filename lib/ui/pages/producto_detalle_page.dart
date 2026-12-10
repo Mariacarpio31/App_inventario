@@ -7,6 +7,7 @@ import '../../data/mock/mock_data.dart';
 import '../atoms/app_button.dart';
 import '../atoms/status_badge.dart';
 import '../molecules/app_snack_bar.dart';
+import '../organisms/confirm_dialog.dart';
 import '../organisms/estado_view.dart';
 import '../organisms/movimiento_card.dart';
 
@@ -20,7 +21,11 @@ class ProductoDetallePage extends StatelessWidget {
     final producto = productoPorId(id);
     if (producto == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Detalle del producto')),
+        appBar: AppBar(
+          title: const Text('Detalle'),
+          scrolledUnderElevation: 0,
+          toolbarHeight: 64,
+        ),
         body: const EstadoView.error(
           title: 'Producto no encontrado',
           message: 'Puede que haya sido eliminado.',
@@ -32,62 +37,105 @@ class ProductoDetallePage extends StatelessWidget {
     final cs = theme.colorScheme;
     final movimientos = movimientosDe(producto.id);
 
-    Widget dato(String etiqueta, String valor) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 120,
-          child: Text(
+    Future<void> eliminar() async {
+      final ok = await showConfirmDialog(
+        context,
+        title: '¿Eliminar producto?',
+        message:
+            'Se eliminará «${producto.nombre}». Esta acción no se puede '
+            'deshacer.',
+        confirmLabel: 'Eliminar',
+        destructive: true,
+      );
+      if (!ok || !context.mounted) return;
+      showAppSnackBar(context, 'Producto eliminado');
+      context.pop();
+    }
+
+    Widget dato(String etiqueta, String valor) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
             etiqueta,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
             ),
           ),
-        ),
-        Expanded(child: Text(valor, style: theme.textTheme.bodyLarge)),
-      ],
+          const Spacer(),
+          Flexible(
+            child: Text(
+              valor,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
+        ],
+      ),
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detalle del producto'),
+        title: const Text('Detalle'),
+        scrolledUnderElevation: 0,
+        toolbarHeight: 64,
         actions: [
           IconButton(
             tooltip: 'Editar',
-            icon: const Icon(Icons.edit),
+            icon: const Icon(Icons.edit_outlined),
             onPressed: () => context.push('/productos/${producto.id}/editar'),
+          ),
+          IconButton(
+            tooltip: 'Eliminar',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: eliminar,
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(Spacing.lg),
         children: [
-          Text(
-            producto.codigo,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: cs.onSurfaceVariant,
+          Card.filled(
+            margin: EdgeInsets.zero,
+            color: cs.surfaceContainerLow,
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Spacing.sm,
+                children: [
+                  Text(
+                    producto.nombre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text(
+                    producto.codigo,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusBadge.stock(producto.estadoStock),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: Spacing.xs),
-          Text(producto.nombre, style: theme.textTheme.headlineSmall),
           const SizedBox(height: Spacing.md),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: StatusBadge.stock(producto.estadoStock),
-          ),
-          const SizedBox(height: Spacing.xl),
-          Column(
-            spacing: Spacing.md,
-            children: [
-              dato('Categoría', producto.categoria.nombre),
-              dato('Precio', formatMoneda(producto.precio)),
-              dato('Stock', '${producto.stock} ${producto.unidad}'),
-              dato(
-                'Stock mínimo',
-                '${producto.stockMinimo} ${producto.unidad}',
-              ),
-              dato('Descripción', producto.descripcion ?? '—'),
-            ],
+          dato('Categoría', producto.categoria.nombre),
+          dato('Precio', formatMoneda(producto.precio)),
+          dato('Stock actual', '${producto.stock} uds'),
+          dato('Stock mínimo', '${producto.stockMinimo} uds'),
+          dato('Descripción', producto.descripcion ?? '—'),
+          const SizedBox(height: Spacing.lg),
+          AppButton(
+            label: 'Registrar movimiento',
+            icon: Icons.swap_vert,
+            onPressed: () => showAppSnackBar(context, 'Movimiento registrado'),
           ),
           const SizedBox(height: Spacing.xl),
           Text('Movimientos', style: theme.textTheme.titleLarge),
@@ -101,22 +149,11 @@ class ProductoDetallePage extends StatelessWidget {
             )
           else
             Column(
-              spacing: Spacing.sm,
+              spacing: Spacing.md,
               children: [
                 for (final m in movimientos) MovimientoCard(movimiento: m),
               ],
             ),
-          const SizedBox(height: Spacing.xl),
-          AppButton(
-            label: 'Registrar movimiento',
-            icon: Icons.swap_horiz,
-            style: AppButtonStyle.tonal,
-            onPressed: () => showAppSnackBar(
-              context,
-              'Movimiento registrado (demo)',
-              actionLabel: 'Deshacer',
-            ),
-          ),
         ],
       ),
     );

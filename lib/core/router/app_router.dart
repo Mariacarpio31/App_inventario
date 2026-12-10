@@ -9,6 +9,7 @@ import '../../ui/pages/perfil_page.dart';
 import '../../ui/pages/producto_detalle_page.dart';
 import '../../ui/pages/producto_form_page.dart';
 import '../../ui/pages/productos_page.dart';
+import '../../ui/pages/registro_page.dart';
 import '../../ui/templates/app_shell.dart';
 
 /// Rutas de la app. Las pantallas de detalle y formulario usan el navegador
@@ -20,6 +21,7 @@ GoRouter createRouter() {
     initialLocation: '/login',
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/registro', builder: (_, _) => const RegistroPage()),
       GoRoute(path: '/galeria', builder: (_, _) => const GaleriaPage()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),

@@ -14,24 +14,58 @@ class CategoriasPage extends StatelessWidget {
     return ListaTemplate(
       title: 'Categorías',
       body: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+        padding: const EdgeInsets.all(Spacing.lg),
         itemCount: categoriasMock.length,
-        separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
         itemBuilder: (context, i) {
           final categoria = categoriasMock[i];
           final cantidad = productosDeCategoria(categoria.id);
           return Card.filled(
             margin: EdgeInsets.zero,
             color: cs.surfaceContainerLow,
-            child: ListTile(
-              leading: const Icon(Icons.category_outlined),
-              title: Text(categoria.nombre),
-              subtitle: Text(categoria.descripcion ?? ''),
-              trailing: Text(
-                cantidad == 1 ? '1 producto' : '$cantidad productos',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.md),
+              child: Row(
+                spacing: Spacing.md,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: cs.secondaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.category,
+                      size: 24,
+                      color: cs.onSecondaryContainer,
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          categoria.nombre,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        Text(
+                          categoria.descripcion ?? '',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    cantidad == 1 ? '1 producto' : '$cantidad productos',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
           );

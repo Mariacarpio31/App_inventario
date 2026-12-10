@@ -18,7 +18,7 @@ class Movimiento {
   final DateTime fecha;
   final String? observaciones;
 
-  /// Texto con signo usado en las tarjetas: +10 (entrada) o -3 (salida).
+  /// Texto con signo usado en las tarjetas: +10 (entrada) o −3 (salida).
   String get cantidadConSigno =>
-      '${tipo == TipoMovimiento.entrada ? '+' : '-'}$cantidad';
+      '${tipo == TipoMovimiento.entrada ? '+' : '−'}$cantidad';
 }

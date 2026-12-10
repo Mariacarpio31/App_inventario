@@ -6,7 +6,8 @@ import '../../data/models/enums.dart';
 import '../../data/models/movimiento.dart';
 import '../atoms/status_badge.dart';
 
-/// Organismo "Tarjeta de movimiento" de Figma.
+/// Organismo "Tarjeta de movimiento" de Figma: icono del tipo, producto,
+/// motivo con fecha, badge de tipo y cantidad con signo.
 class MovimientoCard extends StatelessWidget {
   const MovimientoCard({super.key, required this.movimiento, this.onTap});
 
@@ -19,6 +20,11 @@ class MovimientoCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final m = movimiento;
     final esEntrada = m.tipo == TipoMovimiento.entrada;
+    final detalle = [
+      if (m.observaciones != null) m.observaciones!,
+      formatFecha(m.fecha),
+    ].join(' · ');
+
     return Card.filled(
       margin: EdgeInsets.zero,
       color: cs.surfaceContainerLow,
@@ -26,47 +32,64 @@ class MovimientoCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(Spacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Spacing.sm,
+          padding: const EdgeInsets.all(Spacing.md),
+          child: Row(
+            spacing: Spacing.md,
             children: [
-              Row(
-                spacing: Spacing.sm,
-                children: [
-                  StatusBadge.movimiento(m.tipo),
-                  Expanded(
-                    child: Text(
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: esEntrada
+                      ? cs.primaryContainer
+                      : cs.secondaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  esEntrada ? Icons.arrow_downward : Icons.arrow_upward,
+                  size: 24,
+                  color: esEntrada
+                      ? cs.onPrimaryContainer
+                      : cs.onSecondaryContainer,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
                       m.producto.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
+                      style: theme.textTheme.titleSmall,
                     ),
-                  ),
-                  Text(
-                    m.cantidadConSigno,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: esEntrada ? cs.primary : cs.secondary,
-                      fontWeight: FontWeight.w600,
+                    Row(
+                      spacing: Spacing.xs,
+                      children: [
+                        StatusBadge.movimiento(m.tipo),
+                        Flexible(
+                          child: Text(
+                            detalle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               Text(
-                '${m.producto.codigo} · ${formatFecha(m.fecha)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
+                m.cantidadConSigno,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: esEntrada ? cs.primary : cs.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              if (m.observaciones != null)
-                Text(
-                  m.observaciones!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
             ],
           ),
         ),

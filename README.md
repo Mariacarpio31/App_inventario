@@ -57,22 +57,17 @@ Galería en modo oscuro:
 
 ## Mis pantallas
 
-1. **Iniciar sesión:** correo, contraseña y accesos de prueba (ADMIN / BODEGUERO).
-2. **Registro de usuario:** nombre, correo y contraseña para crear una cuenta.
-3. **Productos:** lista paginada con nombre, SKU, categoría, stock, precio y estado
-   (Disponible, Stock bajo o Agotado); incluye búsqueda y filtros por categoría.
-4. **Detalle de producto:** SKU, categoría, stock actual, stock mínimo, precio y
-   estado; acciones para editar, eliminar o registrar un movimiento.
-5. **Formulario de producto:** crear o editar nombre, SKU, categoría, precio y
-   stock mínimo. El stock solo cambia mediante movimientos.
-6. **Categorías:** listado con nombre, descripción y cantidad de productos.
-7. **Formulario de categoría:** crear o editar el nombre y la descripción.
-8. **Movimientos:** historial paginado y filtrable de entradas y salidas con
-   producto, motivo, fecha y cantidad.
-9. **Registrar movimiento:** elegir producto, tipo (entrada o salida), cantidad y
-   motivo; pide confirmación y valida que haya stock suficiente.
-10. **Perfil:** usuario y rol, resumen de productos/categorías/movimientos,
-    cambio de tema y cierre de sesión.
+1. **Iniciar sesión:** correo y contraseña con validación; entra a Productos.
+2. **Registro de usuario:** nombre, correo y contraseña; el rol es BODEGUERO.
+3. **Productos:** lista con búsqueda, filtro por estado de stock y botón "Agregar".
+4. **Detalle de producto:** datos del producto, sus movimientos y acciones para
+   editar o eliminar.
+5. **Formulario de producto:** crear o editar código, nombre, descripción, precio,
+   stock mínimo y categoría. El stock solo cambia con movimientos.
+6. **Categorías:** nombre, descripción y cantidad de productos de cada una.
+7. **Movimientos:** entradas y salidas separadas con un `SegmentedButton`.
+8. **Perfil:** usuario y rol, acceso a la galería y cierre de sesión.
+9. **Galería de diseño:** catálogo de átomos, moléculas y organismos.
 
 ## Captura del ejercicio (Parte C)
 
@@ -151,6 +146,7 @@ pestañas (Productos, Categorías, Movimientos y Perfil) viven dentro del
 | Ruta | Pantalla | Descripción |
 |---|---|---|
 | `/login` | `LoginPage` | Correo y contraseña con validación. Al entrar va a `/productos`. |
+| `/registro` | `RegistroPage` | Crear cuenta (nombre, correo y contraseña). |
 | `/galeria` | `GaleriaPage` | Catálogo de átomos, moléculas y organismos. |
 | `/productos` | `ProductosPage` | Lista con búsqueda, filtro por estado de stock y botón "Agregar". |
 | `/productos/nuevo` | `ProductoFormPage` | Formulario para crear un producto. |
@@ -159,6 +155,14 @@ pestañas (Productos, Categorías, Movimientos y Perfil) viven dentro del
 | `/categorias` | `CategoriasPage` | Categorías con la cantidad de productos de cada una. |
 | `/movimientos` | `MovimientosPage` | Entradas y salidas separadas con un `SegmentedButton`. |
 | `/perfil` | `PerfilPage` | Datos del usuario, acceso a la galería y cierre de sesión. |
+
+### Alineación con Figma
+
+Las pantallas, los colores, los espacios y las tarjetas siguen el archivo de
+Figma. Algunos elementos se ajustan al alcance de la Tarea 3: el filtro visible
+es por `EstadoStock` (el de categorías está en el botón de filtros), Movimientos
+usa `SegmentedButton`, la tarjeta de producto agrega el chevron y Categorías
+muestra cuántos productos tiene cada una.
 
 ## Capturas del prototipo
 
@@ -237,6 +241,7 @@ lib/
   ui/templates/lista_template.dart   # AppBar + top + body + FAB
   ui/templates/app_shell.dart        # NavigationBar de 4 destinos
   ui/pages/login_page.dart
+  ui/pages/registro_page.dart
   ui/pages/productos_page.dart
   ui/pages/producto_detalle_page.dart
   ui/pages/producto_form_page.dart

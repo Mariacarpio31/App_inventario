@@ -12,6 +12,8 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
+    this.suffixIcon,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -22,6 +24,8 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
+  final Widget? suffixIcon;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,12 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       onChanged: onChanged,
-      decoration: InputDecoration(labelText: label, helperText: helper),
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: helper,
+        suffixIcon: suffixIcon,
+      ),
     );
   }
 }

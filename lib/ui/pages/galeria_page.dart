@@ -134,7 +134,7 @@ class _GaleriaPageState extends State<GaleriaPage> {
               ),
               _seccion(
                 'Moléculas · Barra de búsqueda',
-                const SearchField(hint: 'Buscar producto'),
+                const SearchField(hint: 'Buscar por nombre o código'),
               ),
               _seccion(
                 'Moléculas · Fila de filtros',
@@ -171,6 +171,7 @@ class _GaleriaPageState extends State<GaleriaPage> {
                         title: '¿Eliminar producto?',
                         message: 'Esta acción no se puede deshacer.',
                         confirmLabel: 'Eliminar',
+                        destructive: true,
                       ),
                     ),
                   ],

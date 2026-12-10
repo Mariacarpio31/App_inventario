@@ -16,6 +16,7 @@ class PerfilPage extends StatelessWidget {
       title: '¿Cerrar sesión?',
       message: 'Tendrás que iniciar sesión de nuevo para continuar.',
       confirmLabel: 'Cerrar sesión',
+      destructive: true,
     );
     if (ok && context.mounted) context.go('/login');
   }
@@ -33,7 +34,7 @@ class PerfilPage extends StatelessWidget {
             spacing: Spacing.sm,
             children: [
               CircleAvatar(
-                radius: 40,
+                radius: 36,
                 backgroundColor: cs.primaryContainer,
                 child: Icon(
                   Icons.person,
@@ -41,15 +42,30 @@ class PerfilPage extends StatelessWidget {
                   color: cs.onPrimaryContainer,
                 ),
               ),
-              Text('María Fernanda Carpio', style: theme.textTheme.titleLarge),
+              Text('Administrador', style: theme.textTheme.titleLarge),
               Text(
-                'maria@aitec.edu.ec',
+                'admin@inventarios.com',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
               ),
-              const StatusBadge(label: 'ADMIN', tono: BadgeTono.primario),
+              const StatusBadge(label: 'ADMIN', tono: BadgeTono.terciario),
             ],
+          ),
+          const SizedBox(height: Spacing.md),
+          AppButton(
+            label: 'Cerrar sesión',
+            icon: Icons.logout,
+            style: AppButtonStyle.tonal,
+            onPressed: () => _cerrarSesion(context),
+          ),
+          const SizedBox(height: Spacing.md),
+          Text(
+            'Puedes crear, editar y eliminar categorías y productos, y '
+            'registrar movimientos.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: Spacing.xl),
           Card.filled(
@@ -62,13 +78,6 @@ class PerfilPage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/galeria'),
             ),
-          ),
-          const SizedBox(height: Spacing.xl),
-          AppButton(
-            label: 'Cerrar sesión',
-            icon: Icons.logout,
-            style: AppButtonStyle.outlined,
-            onPressed: () => _cerrarSesion(context),
           ),
         ],
       ),

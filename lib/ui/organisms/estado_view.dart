@@ -12,6 +12,8 @@ class EstadoView extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
+    this.esError = false,
   });
 
   const EstadoView.vacio({
@@ -20,21 +22,29 @@ class EstadoView extends StatelessWidget {
     this.message = 'No hay elementos que coincidan con tu búsqueda.',
     this.actionLabel,
     this.onAction,
-  }) : icon = Icons.search_off;
+    this.actionIcon,
+  }) : icon = Icons.inventory_2_outlined,
+       esError = false;
 
   const EstadoView.error({
     super.key,
     this.title = 'No pudimos cargar los datos',
-    this.message = 'Revisa tu conexión e inténtalo de nuevo.',
+    this.message =
+        'Revisa tu conexión o espera un minuto: el servidor puede estar '
+        'despertando.',
     this.actionLabel = 'Reintentar',
     this.onAction,
-  }) : icon = Icons.error_outline;
+    this.actionIcon = Icons.refresh,
+  }) : icon = Icons.error_outline,
+       esError = true;
 
   final IconData icon;
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final IconData? actionIcon;
+  final bool esError;
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +52,21 @@ class EstadoView extends StatelessWidget {
     final cs = theme.colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Spacing.xl),
+        padding: const EdgeInsets.all(Spacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: Spacing.sm,
+          spacing: Spacing.md,
           children: [
-            Icon(icon, size: 48, color: cs.onSurfaceVariant),
-            Text(title, style: theme.textTheme.titleLarge),
+            Icon(
+              icon,
+              size: 64,
+              color: esError ? cs.error : cs.onSurfaceVariant,
+            ),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -57,11 +75,12 @@ class EstadoView extends StatelessWidget {
               ),
             ),
             if (actionLabel != null) ...[
-              const SizedBox(height: Spacing.sm),
+              const SizedBox(height: Spacing.xs),
               AppButton(
                 label: actionLabel!,
+                icon: actionIcon,
                 onPressed: onAction,
-                style: AppButtonStyle.tonal,
+                style: esError ? AppButtonStyle.filled : AppButtonStyle.tonal,
               ),
             ],
           ],

@@ -18,6 +18,6 @@ String formatFecha(DateTime fecha) =>
     '${fecha.day.toString().padLeft(2, '0')} '
     '${_meses[fecha.month - 1]} ${fecha.year}';
 
-/// 120 -> "$120.00"; sin valor -> "—"
+/// 120 -> "$ 120.00"; sin valor -> "—"
 String formatMoneda(double? valor) =>
-    valor == null ? '—' : '\$${valor.toStringAsFixed(2)}';
+    valor == null ? '—' : '\$ ${valor.toStringAsFixed(2)}';

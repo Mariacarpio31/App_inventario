@@ -8,12 +8,12 @@ import '../models/producto.dart';
 const _herramientas = Categoria(
   id: 1,
   nombre: 'Herramientas',
-  descripcion: 'Herramientas manuales y eléctricas',
+  descripcion: 'Manuales y eléctricas',
 );
 const _electricos = Categoria(
   id: 2,
   nombre: 'Eléctricos',
-  descripcion: 'Cables, interruptores y accesorios',
+  descripcion: 'Cables, tomas e interruptores',
 );
 const _seguridad = Categoria(
   id: 3,

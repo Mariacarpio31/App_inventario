@@ -28,8 +28,8 @@ class AppShell extends StatelessWidget {
             label: 'Categorías',
           ),
           NavigationDestination(
-            icon: Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz),
+            icon: Icon(Icons.swap_vert),
+            selectedIcon: Icon(Icons.swap_vert),
             label: 'Movimientos',
           ),
           NavigationDestination(
