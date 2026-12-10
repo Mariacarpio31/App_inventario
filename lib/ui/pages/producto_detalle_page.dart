@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/spacing.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/mock/mock_data.dart';
+import '../../state/carga_notifier.dart';
+import '../../state/movimientos_provider.dart';
+import '../../state/productos_provider.dart';
 import '../atoms/app_button.dart';
 import '../atoms/status_badge.dart';
 import '../molecules/app_snack_bar.dart';
@@ -18,7 +21,21 @@ class ProductoDetallePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final producto = productoPorId(id);
+    final productos = context.watch<ProductosProvider>();
+    final movimientos = context.watch<MovimientosProvider>();
+
+    if (productos.estadoCarga == EstadoCarga.cargando) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Detalle'),
+          scrolledUnderElevation: 0,
+          toolbarHeight: 64,
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final producto = productos.porId(id);
     if (producto == null) {
       return Scaffold(
         appBar: AppBar(
@@ -26,16 +43,22 @@ class ProductoDetallePage extends StatelessWidget {
           scrolledUnderElevation: 0,
           toolbarHeight: 64,
         ),
-        body: const EstadoView.error(
-          title: 'Producto no encontrado',
-          message: 'Puede que haya sido eliminado.',
-          actionLabel: null,
-        ),
+        body: productos.estadoCarga == EstadoCarga.error
+            ? EstadoView.error(
+                message: productos.error ?? 'No pudimos cargar los datos.',
+                onAction: productos.cargar,
+              )
+            : const EstadoView(
+                icon: Icons.search_off,
+                title: 'Producto no encontrado',
+                message: 'Puede que haya sido eliminado.',
+              ),
       );
     }
+
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final movimientos = movimientosDe(producto.id);
+    final delProducto = movimientos.delProducto(producto.id);
 
     Future<void> eliminar() async {
       final ok = await showConfirmDialog(
@@ -140,7 +163,26 @@ class ProductoDetallePage extends StatelessWidget {
           const SizedBox(height: Spacing.xl),
           Text('Movimientos', style: theme.textTheme.titleLarge),
           const SizedBox(height: Spacing.md),
-          if (movimientos.isEmpty)
+          if (movimientos.estadoCarga == EstadoCarga.cargando)
+            const Center(child: CircularProgressIndicator())
+          else if (movimientos.estadoCarga == EstadoCarga.error)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    movimientos.error ?? 'No pudimos cargar los movimientos.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: cs.error,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: movimientos.cargar,
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            )
+          else if (delProducto.isEmpty)
             Text(
               'Este producto aún no tiene movimientos.',
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -151,7 +193,7 @@ class ProductoDetallePage extends StatelessWidget {
             Column(
               spacing: Spacing.md,
               children: [
-                for (final m in movimientos) MovimientoCard(movimiento: m),
+                for (final m in delProducto) MovimientoCard(movimiento: m),
               ],
             ),
         ],

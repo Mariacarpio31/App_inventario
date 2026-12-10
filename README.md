@@ -210,6 +210,75 @@ Movimientos:
    Que solo existe en `ProductosPage`: el detalle y el formulario no pueden leerlo
    y se pierde al navegar. En la clase 4 ese estado compartido pasa a un Provider.
 
+## Arquitectura con Provider (Tarea 4)
+
+La app ya no guarda los datos en las pantallas: cada lista tiene su provider y
+su repositorio. Las páginas solo dibujan y llaman métodos.
+
+```text
+Página (context.watch / context.read)
+   ↓
+Provider (ProductosProvider, CategoriasProvider, MovimientosProvider)
+   ↓ depende del contrato, no del Mock
+Repositorio abstracto (ProductosRepository)
+   ↑ implementa
+MockProductosRepository → simularRed() → datos falsos
+```
+
+`AppProviders` registra `DemoSettings`, los tres repositorios por su contrato y
+los tres providers con carga perezosa. `CargaNotifier<T>` resuelve el ciclo
+cargando → datos / error y evita notificar después de `dispose()`.
+
+Estados de carga, error y datos:
+
+Skeletons mientras responde el repositorio falso:
+
+![Skeletons de carga](docs/carga-skeletons.png)
+
+Error con el botón "Reintentar":
+
+![Error con Reintentar](docs/error-reintentar.png)
+
+Lista cargada:
+
+![Lista de productos cargada](docs/productos.png)
+
+Para probarlo a mano: **Perfil → "Simular error de red"**, abre Categorías (o
+reintenta Productos) y verás el error; apaga el interruptor y pulsa
+**Reintentar**.
+
+## Preguntas de la clase 4
+
+1. **¿Por qué setState no alcanza cuando varias pantallas comparten datos?**
+   Porque el estado vive dentro de un solo `State`: otra pantalla no puede leerlo
+   y se pierde al navegar. Provider lo mantiene por encima del router.
+
+2. **¿Qué diferencia hay entre context.watch, context.read y context.select? Un ejemplo de tu app de cada uno.**
+   `watch` reconstruye al cambiar el provider (lo uso en `ProductosPage`); `read`
+   solo lee una vez (en `ProductoFormPage.initState`); `select` escucha un campo,
+   por ejemplo solo `filtroEstado`.
+
+3. **¿Qué hace notifyListeners()?**
+   Avisa a todos los widgets suscritos con `watch` que el estado cambió y los
+   vuelve a construir con los datos nuevos.
+
+4. **¿Qué ventaja tiene que el provider reciba el CONTRATO (ProductosRepository) y no la clase Mock?**
+   Cumple la D de SOLID: el provider depende de una abstracción. Puedo cambiar
+   el Mock por el repositorio con Dio sin tocar providers ni pantallas, y las
+   pruebas usan su propio repositorio falso.
+
+5. **¿Por qué el filtrado de productos está en el provider y no en la página?**
+   Porque así cualquier pantalla ve el mismo resultado, el filtro sobrevive a la
+   navegación y se puede probar sin construir widgets.
+
+6. **¿Qué es un provider "perezoso" (lazy) y qué efecto tiene en cuándo empieza a cargar una lista?**
+   Es un provider que no se crea hasta que alguien lo lee. Por eso cada lista
+   empieza a cargar al abrir su pestaña y no todo al iniciar la app.
+
+7. **¿Qué pasaría si CargaNotifier llamara a notifyListeners() después de dispose()?**
+   Flutter lanzaría el error "A ChangeNotifier was used after being disposed".
+   Por eso `CargaNotifier` guarda `_disposed` y no avisa después de destruirse.
+
 ## Estructura del proyecto
 
 Sigue los niveles de Atomic Design vistos en clase:
@@ -217,7 +286,8 @@ Sigue los niveles de Atomic Design vistos en clase:
 ```text
 lib/
   main.dart                          # solo llama a runApp
-  app.dart                           # MaterialApp.router con tema claro y oscuro
+  app.dart                           # AppProviders + MaterialApp.router
+  core/errors/app_exception.dart     # AppException con mensaje legible
   core/router/app_router.dart        # rutas y AppShell
   core/theme/spacing.dart            # Spacing y Radii
   core/theme/app_theme.dart          # AppTheme claro y oscuro
@@ -227,6 +297,16 @@ lib/
   data/models/producto.dart          # datos + getter estadoStock
   data/models/movimiento.dart        # producto, tipo, cantidad, fecha
   data/mock/mock_data.dart           # 4 categorías, 8 productos, 5 movimientos
+  data/mock/demo_settings.dart       # interruptor "simular error"
+  data/repositories/simulated_network.dart # latencia y fallo simulados
+  data/repositories/productos_repository.dart    # contrato + Mock
+  data/repositories/categorias_repository.dart   # contrato + Mock
+  data/repositories/movimientos_repository.dart  # contrato + Mock
+  state/carga_notifier.dart          # EstadoCarga y CargaNotifier<T>
+  state/productos_provider.dart      # buscar, filtrarPorEstado, filtrados, porId
+  state/categorias_provider.dart
+  state/movimientos_provider.dart    # filtro Entradas / Salidas y delProducto
+  state/app_providers.dart           # MultiProvider de toda la app
   ui/atoms/status_badge.dart         # StatusBadge.stock / .movimiento
   ui/atoms/app_button.dart           # 4 estilos + icono + deshabilitado
   ui/atoms/app_text_field.dart       # campo de texto del tema
@@ -236,6 +316,7 @@ lib/
   ui/organisms/producto_card.dart    # tarjeta de producto
   ui/organisms/movimiento_card.dart  # tarjeta de movimiento
   ui/organisms/estado_view.dart      # EstadoView.vacio / .error
+  ui/organisms/carga_view.dart       # skeleton / error / datos
   ui/organisms/confirm_dialog.dart   # showConfirmDialog
   ui/organisms/skeleton_card.dart    # marcador de posición
   ui/templates/lista_template.dart   # AppBar + top + body + FAB
@@ -254,9 +335,11 @@ docs/
   galeria-clara.png                  # galería en modo claro
   galeria-oscura.png                 # galería en modo oscuro
   login.png                          # captura del login
-  productos.png                      # captura de la lista de productos
+  productos.png                      # captura de la lista cargada
   detalle-producto.png               # captura del detalle
   movimientos.png                    # captura de movimientos
+  carga-skeletons.png                # skeletons de la Tarea 4
+  error-reintentar.png               # error con el botón Reintentar
 ```
 
 ## Entrega
@@ -266,5 +349,7 @@ docs/
 - **Tarea 3:** rama `tarea-03-prototipo` (organismos, plantillas, páginas,
   `go_router` y datos falsos). Se abre el Pull Request desde GitHub para la
   revisión del profesor, sin hacer merge hasta que lo apruebe.
+- **Tarea 4:** rama `tarea-04-provider` (Provider, repositorios falsos,
+  `CargaView` y pruebas del provider), apilada sobre `tarea-03-prototipo`.
 
 Ninguna tarea se trabaja directamente sobre `main`.

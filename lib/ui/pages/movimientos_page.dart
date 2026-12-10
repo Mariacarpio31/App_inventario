@@ -1,25 +1,22 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/spacing.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/enums.dart';
+import '../../state/movimientos_provider.dart';
+import '../organisms/carga_view.dart';
 import '../organisms/estado_view.dart';
 import '../organisms/movimiento_card.dart';
 import '../templates/lista_template.dart';
 
-class MovimientosPage extends StatefulWidget {
+class MovimientosPage extends StatelessWidget {
   const MovimientosPage({super.key});
 
   @override
-  State<MovimientosPage> createState() => _MovimientosPageState();
-}
-
-class _MovimientosPageState extends State<MovimientosPage> {
-  TipoMovimiento _tipo = TipoMovimiento.entrada;
-
-  @override
   Widget build(BuildContext context) {
-    final lista = movimientosMock.where((m) => m.tipo == _tipo).toList();
+    final movimientos = context.watch<MovimientosProvider>();
+    final lista = movimientos.filtrados;
+
     return ListaTemplate(
       title: 'Movimientos',
       top: SizedBox(
@@ -32,27 +29,33 @@ class _MovimientosPageState extends State<MovimientosPage> {
             ),
             ButtonSegment(value: TipoMovimiento.salida, label: Text('Salidas')),
           ],
-          selected: {_tipo},
+          selected: {movimientos.filtroTipo},
           showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _tipo = s.first),
+          onSelectionChanged: (s) => movimientos.filtrarPorTipo(s.first),
         ),
       ),
-      body: lista.isEmpty
-          ? const EstadoView.vacio(
-              title: 'Sin movimientos',
-              message: 'No hay movimientos de este tipo.',
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.lg,
-                0,
-                Spacing.lg,
-                Spacing.lg,
+      body: CargaView(
+        estado: movimientos.estadoCarga,
+        error: movimientos.error,
+        onReintentar: movimientos.cargar,
+        datos: () => lista.isEmpty
+            ? const EstadoView.vacio(
+                title: 'Sin movimientos',
+                message: 'No hay movimientos de este tipo.',
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.lg,
+                  0,
+                  Spacing.lg,
+                  Spacing.lg,
+                ),
+                itemCount: lista.length,
+                separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
+                itemBuilder: (context, i) =>
+                    MovimientoCard(movimiento: lista[i]),
               ),
-              itemCount: lista.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
-              itemBuilder: (context, i) => MovimientoCard(movimiento: lista[i]),
-            ),
+      ),
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/spacing.dart';
-import '../../data/mock/mock_data.dart';
-import '../../data/models/producto.dart';
+import '../../state/carga_notifier.dart';
+import '../../state/categorias_provider.dart';
+import '../../state/productos_provider.dart';
 import '../atoms/app_button.dart';
 import '../atoms/app_text_field.dart';
 import '../molecules/app_snack_bar.dart';
@@ -21,18 +23,27 @@ class ProductoFormPage extends StatefulWidget {
 
 class _ProductoFormPageState extends State<ProductoFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final _codigo = TextEditingController(text: _producto?.codigo);
-  late final _nombre = TextEditingController(text: _producto?.nombre);
-  late final _descripcion = TextEditingController(text: _producto?.descripcion);
-  late final _precio = TextEditingController(
-    text: _producto?.precio.toStringAsFixed(2),
-  );
-  late final _stockMinimo = TextEditingController(
-    text: _producto?.stockMinimo.toString(),
-  );
-  late int? _categoriaId = _producto?.categoria.id;
+  late final TextEditingController _codigo;
+  late final TextEditingController _nombre;
+  late final TextEditingController _descripcion;
+  late final TextEditingController _precio;
+  late final TextEditingController _stockMinimo;
+  int? _categoriaId;
 
-  Producto? get _producto => productoPorId(widget.id);
+  @override
+  void initState() {
+    super.initState();
+    // `read` (no `watch`) porque solo necesitamos el valor inicial.
+    final producto = context.read<ProductosProvider>().porId(widget.id);
+    _codigo = TextEditingController(text: producto?.codigo);
+    _nombre = TextEditingController(text: producto?.nombre);
+    _descripcion = TextEditingController(text: producto?.descripcion);
+    _precio = TextEditingController(text: producto?.precio.toStringAsFixed(2));
+    _stockMinimo = TextEditingController(
+      text: producto?.stockMinimo.toString(),
+    );
+    _categoriaId = producto?.categoria.id;
+  }
 
   @override
   void dispose() {
@@ -62,6 +73,8 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final categoriasState = context.watch<CategoriasProvider>();
+    final categorias = categoriasState.items;
     final editando = widget.id != null;
     return Scaffold(
       appBar: AppBar(
@@ -111,11 +124,38 @@ class _ProductoFormPageState extends State<ProductoFormPage> {
                   textInputAction: TextInputAction.next,
                   validator: _numeroOpcional,
                 ),
+                if (categoriasState.estadoCarga == EstadoCarga.cargando)
+                  const LinearProgressIndicator()
+                else if (categoriasState.estadoCarga == EstadoCarga.error)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          categoriasState.error ??
+                              'No pudimos cargar las categorías.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: categoriasState.cargar,
+                        child: const Text('Reintentar'),
+                      ),
+                    ],
+                  ),
                 DropdownButtonFormField<int>(
-                  initialValue: _categoriaId,
+                  // El valor debe existir en la lista, o Flutter lanza error.
+                  // Si aún está cargando, se conserva el valor inicial.
+                  initialValue:
+                      categorias.isEmpty ||
+                          categorias.any((c) => c.id == _categoriaId)
+                      ? _categoriaId
+                      : null,
                   decoration: const InputDecoration(labelText: 'Categoría'),
                   items: [
-                    for (final c in categoriasMock)
+                    for (final c in categorias)
                       DropdownMenuItem(value: c.id, child: Text(c.nombre)),
                   ],
                   validator: (v) =>
